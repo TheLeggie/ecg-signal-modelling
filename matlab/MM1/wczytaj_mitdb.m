@@ -1,13 +1,11 @@
 function [t, z] = wczytaj_mitdb(numer, od, dlugosc)
 % funkcja czyta nagranie z bazy MIT-BIH prosto z plików z PhysioNetu:
 % Dane/<numer>.hea (nagłówek) i Dane/<numer>.dat (próbki, format 212).
-% zwraca pierwszy kanał (prawie zawsze MLII) w mV,
-% od sekundy od, o długości dlugosc sekund
 
     if isnumeric(numer), numer = num2str(numer); end
     numer = char(numer);
 
-    % nagłówek: pomijamy komentarze (#) i puste linijki
+    % nagłówek
     f = fopen(fullfile('Dane', [numer '.hea']));
     linie = {};
     while true
@@ -17,7 +15,7 @@ function [t, z] = wczytaj_mitdb(numer, od, dlugosc)
     end
     fclose(f);
 
-    % nazwa, liczba kanałów, fs, liczba próbek  (np. "100 2 360 650000")
+    % nazwa, liczba kanałów, fs, liczba próbek
     pola = strsplit(strtrim(linie{1}));
     fs = str2double(pola{3});
 
