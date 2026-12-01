@@ -11,7 +11,6 @@ function ds = model_ekg(t, s, p)
 %       ds - pionowy wektor pochodnych [dx/dt; dy/dt; dz/dt]
 
     w = 2*pi*p.fh;
-    % xi od razu dla wszystkich 5 załamków
     xi = atan2(s(2), s(1)) - p.th;
 
     ds = [ -w*s(2);

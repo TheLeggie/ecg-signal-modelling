@@ -1,8 +1,8 @@
 function wynik = dopasuj_nagranie(numer, od, dlugosc)
 % funkcja bierze nagranie numer z MIT-BIH (pliki Dane/<numer>.dat i .hea)
 % i dopasowuje model do jego krótkiego fragmentu.
-%   dopasuj_nagranie('103')          - sama wybiera fragment z równym rytmem
-%   dopasuj_nagranie('103', 60, 4)   - fragment od 60 s, długości 4 s
+% dopasuj_nagranie('103') - sama wybiera fragment z równym rytmem
+% dopasuj_nagranie('103', 60, 4) - fragment od 60 s, długości 4 s
 
     if isnumeric(numer), numer = num2str(numer); end
     if nargin < 2
@@ -11,8 +11,6 @@ function wynik = dopasuj_nagranie(numer, od, dlugosc)
 
     [t, z] = wczytaj_mitdb(numer, od, dlugosc);
 
-    % tak jak dla nagrania 100: start 0.22 s przed drugim R,
-    % fr na sztywno 0.25 Hz (krótki fragment), więzy włączone
     [t, z] = przytnij_do_R(t, z, 0.22, 2);
 
     % model ma stałe tętno, więc warto widzieć, jak równe są odstępy R-R

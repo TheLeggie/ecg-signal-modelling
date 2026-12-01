@@ -9,11 +9,10 @@ function M = przebiegi(q, t)
     % bo R jest bardzo wąski
     tg = linspace(t(1), t(end), 4*(numel(t) - 1) + 1)';
     faza = atan2(-sin(2*pi*fh*tg), -cos(2*pi*fh*tg));
-    xi = faza - th;
+    xi = faza - th; % xi dla 5 załamków
     zalamki = cumtrapz(tg, -xi .* exp(-xi.^2 ./ (2*b.^2)));
-    zalamki = zalamki(1:4:end, :);     % z powrotem w chwilach t
+    zalamki = zalamki(1:4:end, :); % z powrotem w chwilach t
 
-    % oddech: całka z sin(2*pi*fr*t), policzona ręcznie
     oddech = (1 - cos(2*pi*fr*t)) / (2*pi*fr);
 
     M = [ones(size(t)), oddech, zalamki];

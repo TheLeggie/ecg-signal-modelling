@@ -2,7 +2,6 @@ function [od, dlugosc] = najrowniejszy_fragment(numer, ile_RR)
 % funkcja szuka w pierwszych 5 minutach nagrania fragmentu, w którym
 % ile_RR kolejnych odstępów R-R jest najbardziej równych.
 % model ma stałe tętno fh, więc na nierównym rytmie nie trafi we wszystkie R
-% (R jest bardzo wąski, więc różnica 20-30 ms to już duży błąd)
 
     if nargin < 2, ile_RR = 3; end
 

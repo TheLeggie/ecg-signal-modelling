@@ -3,8 +3,8 @@ function [tau, cykl] = usredniony_cykl(t, z, tR, fh, fs)
 % i uśrednia je. kształt zostaje, a szum się znosi.
 % tau to czas względem R: od 0.45 okresu przed R do 0.75 okresu po R
 
-    RR = 1/fh;
-    tau = (-0.45*RR : 1/fs : 0.75*RR)';
+    RR = 1/fh; % okres jednego uderzenia
+    tau = (-0.45*RR : 1/fs : 0.75*RR)'; % okno wokół R
 
     % bierzemy tylko uderzenia, które mieszczą się w całości
     tR = tR(tR + tau(1) >= t(1) & tR + tau(end) <= t(end));
