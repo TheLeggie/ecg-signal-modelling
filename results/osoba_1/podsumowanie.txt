@@ -1,0 +1,4 @@
+Osoba 1 — nagranie MIT-BIH 100 (60 s)
+Liczba fragmentow: 19
+RMSE: srednia=0.1037, mediana=0.1079, min=0.0254, max=0.1475
+R^2:  srednia=0.6014, mediana=0.6069, min=0.2629, max=0.9787

@@ -1,0 +1,4 @@
+Osoba 3 — nagranie MIT-BIH 103 (60 s)
+Liczba fragmentow: 18
+RMSE: srednia=0.1460, mediana=0.1430, min=0.0466, max=0.2544
+R^2:  srednia=0.7500, mediana=0.7998, min=0.4014, max=0.9832

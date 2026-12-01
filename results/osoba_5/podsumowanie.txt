@@ -1,0 +1,4 @@
+Osoba 5 — nagranie MIT-BIH 105 (60 s)
+Liczba fragmentow: 21
+RMSE: srednia=0.1458, mediana=0.1105, min=0.0554, max=0.3494
+R^2:  srednia=0.7258, mediana=0.8584, min=0.0438, max=0.9640
