@@ -31,7 +31,7 @@
 \usepackage{longtable}
 \usepackage{float}
 \usepackage{siunitx}
-\sisetup{output-decimal-marker={,}}
+\sisetup{output-decimal-marker={,}, exponent-product=\cdot}
 
 % --- listingi kodu (MATLAB) -----------------------------------------------
 \usepackage{xcolor}
@@ -114,6 +114,7 @@ EKG     & elektrokardiogram, sygnał elektrokardiograficzny \\
 FFT     & szybka transformata Fouriera (ang.~\emph{Fast Fourier Transform}) \\
 MIT-BIH & MIT-BIH Arrhythmia Database -- baza nagrań EKG \\
 MLII    & zmodyfikowane odprowadzenie kończynowe II (ang.~\emph{modified limb lead II}) -- kanał nagrań MIT-BIH, w~którym elektrody umieszczone są na klatce piersiowej \\
+QRS     & zespół załamków Q, R i~S \\
 RMSE    & pierwiastek błędu średniokwadratowego (ang.~\emph{Root Mean Square Error}) \\
 SNR     & stosunek sygnału do szumu (ang.~\emph{Signal-to-Noise Ratio}) \\
 R--R    & odstęp czasu między kolejnymi załamkami R \\
@@ -538,8 +539,8 @@ mu stosunek sygnału do szumu wynosi
 \begin{equation}\label{eq:snr}
 \mathrm{SNR} = 10\log_{10}\frac{\frac{1}{N}\sum_{k}(z_k-\bar z)^2}{\sigma^2}\ \ [\mathrm{dB}].
 \end{equation}
-Badane są poziomy szumu $p \in \douzup{lista poziomów, np.\ 1\%, 2\%, 5\%, 10\%}$.
-Dla każdego poziomu estymacja powtarzana jest $L = \douzup{liczba}$ razy dla
+Badane są poziomy szumu $p \in \{2\%,\, 5\%,\, 10\%\}$.
+Dla każdego poziomu estymacja powtarzana jest $L = 20$ razy dla
 niezależnych realizacji szumu (metoda Monte Carlo), tak jak
 w~eksperymencie~1: bez więzów
 i~z~estymacją wszystkich 19 parametrów. Na podstawie estymat
@@ -551,7 +552,15 @@ i~odchylenie standardowe estymaty każdego parametru:
 \sigma_{\hat\beta} = \sqrt{\frac{1}{L-1}\sum_{l=1}^{L}
   \Bigl(\hat\beta^{(l)} - \frac{1}{L}\sum_{m=1}^{L}\hat\beta^{(m)}\Bigr)^2}.
 \end{equation}
-Pozwala to wskazać parametry najbardziej i~najmniej odporne na szum.
+Bez więzów część realizacji może zakończyć się rozwiązaniem, w~którym
+załamki zamieniają się rolami albo szerokość któregoś z~nich spada prawie do
+zera. Takie rozwiązania zawyżałyby średnią i~odchylenie standardowe o~wiele
+rzędów wielkości, dlatego realizacja uznawana jest za poprawną, gdy każde
+z~$a_i$ i~$b_i$ różni się od wartości prawdziwej o~nie więcej niż 50\%,
+a~każde $\vartheta_i$ o~nie więcej niż \SI{0,1}{rad}. Sumy
+w~\eqref{eq:mc} obejmują wtedy tylko poprawne realizacje, a~dla każdego
+parametru podawana jest dodatkowo liczba realizacji, w~których przekroczył
+ten próg. Pozwala to wskazać parametry najbardziej i~najmniej odporne na szum.
 
 \subsubsection{Eksperyment 3: dopasowanie do rzeczywistych sygnałów EKG}
 Eksperyment przeprowadzany jest w~dwóch wariantach.
@@ -583,16 +592,400 @@ załamków oraz dryfu linii bazowej.
 % =========================================================================
 \section{Wyniki eksperymentów}
 
+\subsection{Eksperyment 1: poprawność estymacji}
+Na sygnale syntetycznym bez szumu program odtworzył wszystkie 19 parametrów
+(tab.~\ref{tab:eksp1}). Największy błąd względny, $0{,}17\%$, mają amplitudy
+$a_2$ i~$a_4$ małych załamków Q i~S, a~błąd bezwzględny $\hat\vartheta_3$
+wynosi \SI{7,6e-7}{rad}. Punkt startowy był najdalej od wartości prawdziwych
+dla szerokości $b_2$ i~$b_4$ (o~około 30\% za małe) oraz dla $f_r$
+(o~około 7\% za duże), a~mimo to metoda Neldera--Meada doprowadziła je do
+wartości prawdziwych.
+
+\begin{table}[H]
+\centering
+\caption{Parametry prawdziwe, punkt startowy i~estymaty dla sygnału
+         syntetycznego bez szumu. Parametry liniowe nie mają punktu startowego,
+         a~dla $\vartheta_3 = 0$ błąd względny nie jest określony.}
+\label{tab:eksp1}
+\begin{tabular}{lrrrr}
+\toprule
+Parametr & Wartość prawdziwa & Punkt startowy & Estymata & $\delta_\beta$ [\%] \\
+\midrule
+$f_h$ [Hz]  & $1{,}200$  & $1{,}202$  & $1{,}200$  & $0{,}00$ \\
+$f_r$ [Hz]  & $0{,}2500$ & $0{,}2666$ & $0{,}2500$ & $0{,}00$ \\
+$A$         & $5{,}000\cdot10^{-5}$  & --        & $5{,}000\cdot10^{-5}$  & $0{,}00$ \\
+$z_0$       & $-2{,}000\cdot10^{-4}$ & --        & $-2{,}000\cdot10^{-4}$ & $0{,}01$ \\
+$a_1$       & $0{,}01000$  & --  & $0{,}009996$ & $0{,}04$ \\
+$a_2$       & $-0{,}08000$ & --  & $-0{,}08013$ & $0{,}17$ \\
+$a_3$       & $0{,}7500$   & --  & $0{,}7511$   & $0{,}15$ \\
+$a_4$       & $-0{,}1100$  & --  & $-0{,}1102$  & $0{,}17$ \\
+$a_5$       & $0{,}01000$  & --  & $0{,}009985$ & $0{,}15$ \\
+$b_1$ [rad] & $0{,}2500$ & $0{,}2394$  & $0{,}2501$  & $0{,}04$ \\
+$b_2$ [rad] & $0{,}1000$ & $0{,}06554$ & $0{,}09992$ & $0{,}08$ \\
+$b_3$ [rad] & $0{,}1000$ & $0{,}09515$ & $0{,}09995$ & $0{,}05$ \\
+$b_4$ [rad] & $0{,}1000$ & $0{,}06937$ & $0{,}09992$ & $0{,}08$ \\
+$b_5$ [rad] & $0{,}4000$ & $0{,}3944$  & $0{,}4003$  & $0{,}07$ \\
+$\vartheta_1$ [rad] & $-1{,}037$  & $-1{,}045$  & $-1{,}037$  & $0{,}00$ \\
+$\vartheta_2$ [rad] & $-0{,}2513$ & $-0{,}2900$ & $-0{,}2514$ & $0{,}01$ \\
+$\vartheta_3$ [rad] & $0$         & $0{,}01208$ & $-7{,}555\cdot10^{-7}$ & -- \\
+$\vartheta_4$ [rad] & $0{,}2513$  & $0{,}2840$  & $0{,}2513$  & $0{,}01$ \\
+$\vartheta_5$ [rad] & $1{,}728$   & $1{,}734$   & $1{,}728$   & $0{,}00$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dla odtworzonego przebiegu $\mathrm{RMSE} = \SI{4,2e-8}{mV}$,
+$e_{\max} = \SI{1,4e-7}{mV}$ i~$R^2 > 0{,}9999$, czyli RMSE to około
+$0{,}004\%$ zakresu sygnału. Na rys.~\ref{rys:eksp1} przebieg modelu
+pokrywa się z~danymi, a~różnica między nimi ma ten sam kształt w~każdym
+uderzeniu serca. Nie jest to więc niedopasowanie modelu, tylko różnica
+numeryczna między funkcją \texttt{ode45}, którą wygenerowano dane,
+a~całkowaniem metodą trapezów w~estymatorze.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{rysunki/dopasowanie_testowe.png}
+\caption{Sygnał syntetyczny bez szumu i~model dla estymowanych parametrów
+         (u~góry) oraz różnica między nimi (u~dołu); pierwsze \SI{5}{s}
+         sygnału.}
+\label{rys:eksp1}
+\end{figure}
+
+\subsection{Eksperyment 2: wpływ niepewności wartości $z(t)$}
+Już przy najmniejszym szumie część realizacji kończy się błędnym rozwiązaniem
+(tab.~\ref{tab:szum_ogolne}). Dla $p = 2\%$ poprawnych jest 11 z~20
+realizacji, dla $p = 5\%$ -- 8, a~dla $p = 10\%$ już tylko 2.
+
+\begin{table}[H]
+\centering
+\caption{Stosunek sygnału do szumu i~liczba poprawnych oraz błędnych
+         realizacji ($L = 20$) dla każdego poziomu szumu. Ostatnia kolumna
+         podaje, ile błędnych realizacji łamie co najmniej jeden z~więzów
+         dotyczących znaków, kolejności lub szerokości załamków
+         (wzór~\eqref{eq:naruszenie}).}
+\label{tab:szum_ogolne}
+\begin{tabular}{rrrrr}
+\toprule
+$p$ & SNR [dB] & Poprawne & Błędne & Błędne łamiące więzy \\
+\midrule
+$2\%$  & $16{,}9$ & 11 & 9  & 8  \\
+$5\%$  & $8{,}9$  & 8  & 12 & 12 \\
+$10\%$ & $2{,}9$  & 2  & 18 & 17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Błędne realizacje są trzech rodzajów:
+\begin{itemize}
+  \item szerokość załamka spada prawie do zera, a~jego amplituda rośnie bez
+        ograniczeń, np.\ dla $p = 2\%$ uzyskano $b_2 = 1{,}6\cdot10^{-8}$
+        i~$a_2 = 1{,}9\cdot10^{6}$,
+  \item załamki zamieniają się miejscami, np.\ dla $p = 2\%$ uzyskano
+        $a_3 = -0{,}111$ w~fazie \SI{0,249}{rad}, czyli w~miejscu S,
+        oraz $a_4 = 0{,}743$ w~fazie bliskiej zeru, czyli w~miejscu R,
+  \item dwa załamki zlewają się w~jeden, np.\ dla $p = 10\%$ uzyskano Q i~R
+        w~tej samej fazie z~amplitudami $a_2 = -1440$ i~$a_3 = 1440$, które
+        prawie się znoszą.
+\end{itemize}
+Prawie wszystkie błędne realizacje (37 z~39) łamią więzy z~eksperymentu~3.
+
+Rys.~\ref{rys:szum5} pokazuje jedną z~błędnych realizacji dla $p = 5\%$.
+Model pokrywa się z~danymi, a~różnica wygląda jak sam szum, mimo że
+załamek Q przesunął się prawie do fazy załamka R
+($\hat\vartheta_2 = \SI{0,008}{rad}$ zamiast \SI{-0,251}{rad}),
+a~amplituda załamka S spadła do $-0{,}0015$ zamiast $-0{,}11$. Dobre
+dopasowanie przebiegu nie oznacza więc poprawnych parametrów: różne zestawy
+parametrów Q, R i~S dają prawie taki sam kształt zespołu QRS.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{rysunki/dopasowanie_szum_5.png}
+\caption{Sygnał syntetyczny z~szumem $p = 5\%$ i~model dla parametrów
+         estymowanych w~pierwszej realizacji (u~góry) oraz różnica między
+         nimi (u~dołu); pierwsze \SI{5}{s} sygnału. Ta realizacja jest
+         błędna -- parametry załamków Q i~S są dalekie od prawdziwych.}
+\label{rys:szum5}
+\end{figure}
+
+W~tab.~\ref{tab:szum_zle} zebrano, jak często psuje się każdy parametr
+załamków. Najczęściej psują się parametry załamków Q i~S, a~przy
+$p = 10\%$ także P. Faza $\vartheta_3$ załamka R psuje się co najwyżej raz,
+a~jego amplituda $a_3$ -- głównie wtedy, gdy R zlewa się z~Q lub S.
+Parametry załamka T psują się najwyżej raz, a~$f_h$, $f_r$, $A$ i~$z_0$ nie
+popsuły się w~żadnej realizacji.
+
+\begin{table}[H]
+\centering
+\caption{Liczba realizacji (z~20), w~których błąd parametru przekroczył próg
+         poprawności (50\% dla $a_i$ i~$b_i$, \SI{0,1}{rad} dla
+         $\vartheta_i$), dla poziomów szumu $p = 2\%$, $5\%$ i~$10\%$.}
+\label{tab:szum_zle}
+\begin{tabular}{lccccccccc}
+\toprule
+ & \multicolumn{3}{c}{$a_i$} & \multicolumn{3}{c}{$b_i$} & \multicolumn{3}{c}{$\vartheta_i$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Załamek & 2\% & 5\% & 10\% & 2\% & 5\% & 10\% & 2\% & 5\% & 10\% \\
+\midrule
+P ($i=1$) & 2 & 6  & 13 & 1 & 5 & 10 & 2 & 5  & 11 \\
+Q ($i=2$) & 5 & 10 & 14 & 5 & 7 & 9  & 7 & 10 & 11 \\
+R ($i=3$) & 3 & 3  & 8  & 1 & 1 & 2  & 1 & 1  & 0  \\
+S ($i=4$) & 5 & 9  & 13 & 4 & 8 & 5  & 6 & 7  & 9  \\
+T ($i=5$) & 0 & 1  & 0  & 0 & 0 & 0  & 0 & 0  & 0  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dokładność estymat w~poprawnych realizacjach podano w~tab.~\ref{tab:szum_dokl}.
+Błędy rosną razem z~poziomem szumu. Najdokładniej estymowane są $f_h$
+(błąd poniżej $0{,}001\%$), $f_r$, $\vartheta_5$ i~$\vartheta_1$, a~także
+$b_5$, $z_0$ i~$A$. Najmniej dokładne są amplitudy $a_2$ i~$a_4$ załamków
+Q i~S: dla $p = 5\%$ ich obciążenie przekracza 11\%, a~odchylenie
+standardowe 17\% wartości prawdziwej. Dla $\vartheta_3$ obciążenie nie
+przekracza co do modułu \SI{8,8e-4}{rad}, a~odchylenie standardowe
+\SI{2,0e-3}{rad}. Dla $p = 10\%$ statystyki pochodzą tylko z~dwóch
+realizacji, więc są mało wiarygodne (np.\ odchylenie standardowe $b_4$ wyszło
+mniejsze niż dla $p = 5\%$).
+
+\begin{table}[H]
+\centering
+\caption{Błąd względny średniej estymaty $\delta_\beta$ i~odchylenie
+         standardowe estymaty odniesione do wartości prawdziwej
+         $\sigma_{\hat\beta}/|\beta|$, wyznaczone z~poprawnych realizacji
+         (11, 8 i~2 realizacje dla $p = 2\%$, $5\%$ i~$10\%$). Wartość
+         $0{,}00$ oznacza mniej niż $0{,}005\%$. Parametr
+         $\vartheta_3 = 0$ omówiono w~tekście.}
+\label{tab:szum_dokl}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{$\delta_\beta$ [\%]} & \multicolumn{3}{c}{$\sigma_{\hat\beta}/|\beta|$ [\%]} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Parametr & 2\% & 5\% & 10\% & 2\% & 5\% & 10\% \\
+\midrule
+$f_h$ & $0{,}00$ & $0{,}00$ & $0{,}00$ & $0{,}00$ & $0{,}00$ & $0{,}00$ \\
+$f_r$ & $0{,}01$ & $0{,}08$ & $0{,}15$ & $0{,}05$ & $0{,}10$ & $0{,}57$ \\
+$A$   & $0{,}59$ & $0{,}80$ & $2{,}08$ & $1{,}24$ & $3{,}57$ & $1{,}95$ \\
+$z_0$ & $0{,}18$ & $0{,}31$ & $0{,}51$ & $0{,}26$ & $0{,}75$ & $2{,}84$ \\
+$a_1$ & $0{,}20$ & $1{,}14$ & $4{,}87$ & $5{,}76$ & $6{,}93$ & $23{,}78$ \\
+$a_2$ & $0{,}86$ & $12{,}16$ & $17{,}62$ & $11{,}83$ & $17{,}37$ & $27{,}86$ \\
+$a_3$ & $0{,}07$ & $2{,}64$ & $9{,}43$ & $2{,}40$ & $5{,}59$ & $4{,}51$ \\
+$a_4$ & $0{,}03$ & $11{,}68$ & $19{,}27$ & $10{,}56$ & $18{,}75$ & $12{,}23$ \\
+$a_5$ & $0{,}48$ & $0{,}61$ & $5{,}43$ & $0{,}75$ & $2{,}03$ & $10{,}60$ \\
+$b_1$ & $0{,}12$ & $0{,}95$ & $1{,}67$ & $2{,}24$ & $3{,}03$ & $14{,}66$ \\
+$b_2$ & $2{,}34$ & $0{,}94$ & $6{,}62$ & $12{,}56$ & $17{,}29$ & $2{,}69$ \\
+$b_3$ & $0{,}52$ & $0{,}43$ & $4{,}28$ & $2{,}30$ & $4{,}26$ & $2{,}13$ \\
+$b_4$ & $1{,}48$ & $3{,}56$ & $10{,}19$ & $7{,}51$ & $10{,}01$ & $0{,}94$ \\
+$b_5$ & $0{,}24$ & $0{,}08$ & $1{,}63$ & $0{,}27$ & $0{,}75$ & $3{,}44$ \\
+$\vartheta_1$ & $0{,}07$ & $0{,}60$ & $1{,}81$ & $0{,}32$ & $0{,}65$ & $3{,}11$ \\
+$\vartheta_2$ & $2{,}45$ & $1{,}87$ & $10{,}38$ & $9{,}85$ & $15{,}04$ & $9{,}94$ \\
+$\vartheta_4$ & $1{,}28$ & $0{,}10$ & $3{,}89$ & $5{,}41$ & $6{,}17$ & $0{,}14$ \\
+$\vartheta_5$ & $0{,}08$ & $0{,}11$ & $0{,}28$ & $0{,}12$ & $0{,}23$ & $0{,}25$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Oba sposoby oceny wskazują te same parametry. Załamki Q i~S są małe
+($|a_2|$ i~$|a_4|$ są kilka razy mniejsze od $a_3$) i~wąskie, a~do tego leżą
+tuż obok dużego załamka R. Ich udział w~sygnale jest porównywalny z~szumem,
+więc łatwo je pomylić z~R albo ze sobą nawzajem. Załamek T jest szeroki
+($b_5 = 0{,}4$), więc opisuje go dużo próbek i~szum się uśrednia, a~$f_h$
+wynika z~położenia wszystkich załamków R w~całym \SI{30}{s} sygnale.
+
+\subsection{Eksperyment 3: dopasowanie do rzeczywistych sygnałów EKG}
+
+\subsubsection{Fragmenty o~najrówniejszym rytmie}
+Na fragmentach o~najrówniejszym rytmie model dobrze odwzorowuje sygnał:
+$R^2$ wynosi od $0{,}935$ do $0{,}985$ (tab.~\ref{tab:mitdb_wariant1}).
+We wszystkich czterech fragmentach odstępy R--R różnią się o~najwyżej
+\SI{3}{ms}, czyli założenie stałego tętna jest prawie spełnione. Dla
+nagrania 103 dwa z~trzech wywołań \texttt{fminsearch} zakończyły się po
+osiągnięciu limitu $2\cdot10^4$ wywołań funkcji celu, więc uzyskany wynik może
+nie być dokładnym minimum.
+
+\begin{table}[H]
+\centering
+\caption{Wyniki dopasowania modelu do fragmentów o~najrówniejszym rytmie.
+         Początek to chwila w~nagraniu, od której wczytano fragment (przed
+         przycięciem do \SI{0,22}{s} przed załamkiem R).}
+\label{tab:mitdb_wariant1}
+\begin{tabular}{crcrrr}
+\toprule
+Nagranie & Początek [s] & Odstępy R--R [ms] & RMSE [mV] & $e_{\max}$ [mV] & $R^2$ \\
+\midrule
+100 & $0{,}7$   & 789, 789, 789 & $0{,}032$ & $0{,}153$ & $0{,}963$ \\
+101 & $30{,}8$  & 803, 806, 803 & $0{,}066$ & $0{,}332$ & $0{,}935$ \\
+103 & $191{,}7$ & 867, 867, 867 & $0{,}053$ & $0{,}182$ & $0{,}976$ \\
+105 & $129{,}1$ & 731, 733, 731 & $0{,}038$ & $0{,}208$ & $0{,}985$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dopasowanie dla nagrania 100 pokazano na rys.~\ref{rys:mitdb100}. Model
+odtwarza wszystkie załamki, a~największe różnice, do \SI{0,15}{mV}, występują
+przy zespole QRS. Rzeczywisty zespół QRS nie ma dokładnie kształtu sumy trzech
+funkcji Gaussa, a~załamek R jest opisany tylko kilkoma próbkami. W~różnicy
+widać też powolne fale o~amplitudzie około \SI{0,05}{mV} (np.\ od \SI{2}{s}
+do \SI{2,5}{s}), czyli dryf linii bazowej, którego składnik $A\,\Phi_0(t)$
+nie odtwarza w~całości. Asymetrycznego kształtu załamków P i~T model też nie
+oddaje dokładnie.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{rysunki/dopasowanie_mitdb100.png}
+\caption{Fragment nagrania MIT-BIH 100 o~najrówniejszym rytmie i~model dla
+         estymowanych parametrów (u~góry) oraz różnica między nimi (u~dołu).}
+\label{rys:mitdb100}
+\end{figure}
+
+Estymowane parametry dla nagrania 100 podano w~tab.~\ref{tab:mitdb100_param}.
+Faza $\hat\vartheta_3 \approx \SI{-1,38}{rad}$, a~nie $0$, ponieważ fragment
+zaczyna się \SI{0,22}{s} przed załamkiem R, a~faza w~chwili $t = 0$ wynosi
+$-\pi$. Amplitudy $a_2$, $a_3$ i~$a_4$ mają wartości rzędu tysięcy, ale
+o~kształcie załamka decyduje jego wysokość $h_i$. Wysokości załamków P i~T
+są zbliżone do tych widocznych na rys.~\ref{rys:mitdb100}, natomiast
+$h_3 \approx \SI{2,0}{mV}$ jest dużo większe niż widoczny załamek R (około
+\SI{1,3}{mV} ponad linią bazową). Głębokie załamki Q i~S nakładają się na R
+i~częściowo go znoszą, więc parametry Q, R i~S osobno nie mają prostej
+interpretacji -- sens fizjologiczny ma dopiero ich suma.
+
+\begin{table}[H]
+\centering
+\caption{Estymowane parametry modelu dla fragmentu nagrania MIT-BIH 100
+         ($h_i$ -- wysokość załamka wyznaczona ze wzoru $h_i = a_i b_i^2/\omega$).}
+\label{tab:mitdb100_param}
+\begin{tabular}{lccccc}
+\toprule
+ & P ($i=1$) & Q ($i=2$) & R ($i=3$) & S ($i=4$) & T ($i=5$) \\
+\midrule
+$\vartheta_i$ [rad] & $-2{,}651$ & $-1{,}422$ & $-1{,}380$ & $-1{,}300$ & $1{,}544$ \\
+$a_i$  & $25{,}58$ & $-255{,}4$ & $2007$ & $-3160$ & $5{,}988$ \\
+$b_i$ [rad] & $0{,}2246$ & $0{,}1362$ & $0{,}08920$ & $0{,}04801$ & $0{,}3569$ \\
+$h_i$ [mV]  & $0{,}162$ & $-0{,}595$ & $2{,}006$ & $-0{,}915$ & $0{,}096$ \\
+\midrule
+\multicolumn{6}{l}{$f_h = \SI{1,267}{Hz}$, \quad $f_r = \SI{0,25}{Hz}$ (ustalone), \quad
+  $A = 0{,}03508$, \quad $z_0 = \SI{-0,3755}{mV}$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Kolejne fragmenty nagrań}
+Pierwsze \SI{60}{s} pięciu nagrań podzielono łącznie na 92 fragmenty.
+Pominięto 5 ostatnich fragmentów nagrań, w~których zmieściły się tylko dwa
+lub trzy uderzenia serca, więc wyniki dotyczą 87 fragmentów
+(tab.~\ref{tab:pacjenci}). Mediana $R^2$ wynosi od $0{,}458$ dla nagrania
+115 do $0{,}869$ dla nagrania 105, czyli dopasowanie jest wyraźnie gorsze niż
+na fragmentach o~najrówniejszym rytmie. Najlepsze fragmenty nagrań 100, 101,
+103 i~105 mają jednak $R^2$ od $0{,}960$ do $0{,}969$, podobnie jak
+w~tab.~\ref{tab:mitdb_wariant1}. Tylko dla nagrania 115 najlepszy fragment
+ma $R^2 = 0{,}752$.
+
+\begin{table}[H]
+\centering
+\caption{Średnia, mediana, minimum i~maksimum RMSE oraz $R^2$ z~kolejnych
+         fragmentów pierwszych \SI{60}{s} nagrań.}
+\label{tab:pacjenci}
+\begin{tabular}{ccrrrrrrrr}
+\toprule
+ & & \multicolumn{4}{c}{RMSE [mV]} & \multicolumn{4}{c}{$R^2$} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Nagranie & Fragmenty & śr. & med. & min & max & śr. & med. & min & max \\
+\midrule
+100 & 18 & $0{,}108$ & $0{,}109$ & $0{,}033$ & $0{,}147$ & $0{,}580$ & $0{,}606$ & $0{,}263$ & $0{,}960$ \\
+101 & 17 & $0{,}114$ & $0{,}127$ & $0{,}037$ & $0{,}174$ & $0{,}665$ & $0{,}579$ & $0{,}319$ & $0{,}960$ \\
+103 & 17 & $0{,}152$ & $0{,}149$ & $0{,}056$ & $0{,}254$ & $0{,}736$ & $0{,}775$ & $0{,}401$ & $0{,}969$ \\
+105 & 20 & $0{,}136$ & $0{,}107$ & $0{,}055$ & $0{,}323$ & $0{,}754$ & $0{,}869$ & $0{,}044$ & $0{,}964$ \\
+115 & 15 & $0{,}222$ & $0{,}222$ & $0{,}147$ & $0{,}268$ & $0{,}477$ & $0{,}458$ & $0{,}225$ & $0{,}752$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Główną przyczyną gorszego dopasowania jest zmienność rytmu serca.
+Na rys.~\ref{rys:r2_rr} widać, że im bardziej różnią się odstępy R--R we
+fragmencie, tym mniejsze jest $R^2$ (współczynnik korelacji wynosi
+$-0{,}66$). Gdy odchylenie standardowe odstępów R--R jest mniejsze niż
+\SI{5}{ms}, $R^2$ przekracza $0{,}9$, przy około \SI{20}{ms} spada do
+$0{,}35$--$0{,}8$, a~dla trzech fragmentów nagrania 105 z~odchyleniem powyżej
+\SI{130}{ms} nie przekracza $0{,}3$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{rysunki/R2_RRstd.png}
+\caption{Współczynnik determinacji $R^2$ dla każdego z~87 fragmentów
+         w~zależności od odchylenia standardowego odstępów R--R we fragmencie
+         (oś pozioma w~skali logarytmicznej).}
+\label{rys:r2_rr}
+\end{figure}
+
+Różnicę dobrze widać na dwóch przykładach. We fragmencie nagrania 103
+(rys.~\ref{rys:frag_dobry}) odchylenie standardowe odstępów R--R wynosi
+\SI{3,9}{ms} i~$R^2 = 0{,}969$. Model trafia we wszystkie załamki,
+a~największe różnice, do \SI{0,47}{mV}, powstają na zboczach załamków R,
+gdzie nawet niewielkie przesunięcie w~czasie daje duży błąd. We fragmencie
+nagrania 105 (rys.~\ref{rys:frag_slaby}) drugie uderzenie pojawia się
+około \SI{0,43}{s} po pierwszym, a~kolejne odstępy wynoszą około
+\SI{1,00}{s} i~\SI{0,76}{s}. Przy stałym $f_h$ model nie może trafić we
+wszystkie załamki R naraz, więc dopasowuje przebieg bez wyraźnych załamków
+R i~$R^2$ spada do $0{,}044$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{rysunki/dopasowanie_mitdb103_fragment8.png}
+\caption{Fragment nagrania MIT-BIH 103 od \SI{24,9}{s} o~równym rytmie
+         (odchylenie standardowe odstępów R--R \SI{3,9}{ms}) i~model (u~góry)
+         oraz różnica między nimi (u~dołu).}
+\label{rys:frag_dobry}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{rysunki/dopasowanie_mitdb105_fragment6.png}
+\caption{Fragment nagrania MIT-BIH 105 od \SI{14,8}{s} o~nierównym rytmie
+         (odchylenie standardowe odstępów R--R \SI{233}{ms}) i~model (u~góry)
+         oraz różnica między nimi (u~dołu).}
+\label{rys:frag_slaby}
+\end{figure}
+
 % =========================================================================
 % 4. Wnioski
 % =========================================================================
 \section{Wnioski}
+Opracowana metoda poprawnie wyznacza wszystkie 19 parametrów modelu, gdy
+sygnał nie jest zaszumiony -- błąd żadnego parametru nie przekracza
+$0{,}2\%$. Podział na parametry liniowe i~nieliniowe razem z~punktem startowym
+z~uśrednionego cyklu wystarcza, żeby metoda Neldera--Meada trafiła
+w~minimum funkcji celu.
+
+Szum przede wszystkim psuje parametry małych i~wąskich załamków Q i~S,
+a~przy większym szumie także P. Tętno $f_h$, położenie załamka R,
+parametry załamka T oraz $f_r$, $A$ i~$z_0$ są na szum odporne. Bez więzów
+już przy $p = 2\%$ prawie połowa realizacji kończy się rozwiązaniem
+niezgodnym z~fizjologią, a~przy $p = 10\%$ prawie wszystkie. Przy tym
+dopasowanie przebiegu w~takich realizacjach nadal wygląda dobrze, więc
+na podstawie samego RMSE czy $R^2$ nie da się stwierdzić, czy parametry są
+poprawne. Prawie wszystkie błędne rozwiązania łamią więzy używane
+w~eksperymencie~3, więc stosowanie więzów także dla danych syntetycznych
+powinno wyraźnie zmniejszyć liczbę błędnych realizacji.
+
+Model dobrze odwzorowuje rzeczywisty sygnał EKG o~równym rytmie
+($R^2$ do $0{,}985$). Na typowych fragmentach \SI{60}{s} nagrań dopasowanie
+jest jednak wyraźnie gorsze (mediany $R^2$ od $0{,}46$ do $0{,}87$),
+a~głównym ograniczeniem jest założenie stałego tętna $f_h$, bo nawet
+kilkudziesięciomilisekundowe zmiany odstępów R--R przesuwają wąski załamek
+R względem modelu. Mniejsze znaczenie mają kształt zespołu QRS inny niż suma
+funkcji Gaussa, asymetria załamków P i~T oraz dryf linii bazowej. Na
+fragmentach około \SI{3}{s} nie da się też wyznaczyć $f_r$ i~$A$,
+a~parametry załamków Q, R i~S osobno nie mają prostej interpretacji
+fizjologicznej.
+
+Model można by rozszerzyć o~zmienne w~czasie tętno $f_h(t)$, np.\ osobny
+okres dla każdego uderzenia wyznaczony z~wykrytych załamków R. Warto też
+zastosować więzy także na danych syntetycznych z~szumem i~zwiększyć limit
+wywołań funkcji celu, który nie wystarczył dla nagrania 103.
 
 % =========================================================================
 % 5. Listing
 % =========================================================================
 \section{Listing}
-Program napisany został w~środowisku MATLAB. Każda funkcja znajduje się w~osobnym pliku \texttt{.m}. Skrypt \texttt{main.m} przeprowadza estymację na danych syntetycznych, a~funkcja \texttt{dopasuj\_nagranie} -- na wybranym nagraniu z~bazy MIT-BIH.
+Program napisany został w~środowisku MATLAB. Każda funkcja znajduje się w~osobnym pliku \texttt{.m}. Skrypt \texttt{main.m} przeprowadza estymację na danych syntetycznych, a~funkcja \texttt{dopasuj\_nagranie} -- na wybranym nagraniu z~bazy MIT-BIH. Skrypt \texttt{eksperyment\_szum.m} powtarza estymację dla zaszumionych danych syntetycznych, a~\texttt{podsumuj\_szum.m} liczy statystyki z~poprawnych realizacji. Skrypty \texttt{wykres\_R2\_RR.m} i~\texttt{wykres\_fragmenty.m} rysują wyniki dopasowania do kolejnych fragmentów nagrań na podstawie zapisanych parametrów.
 
 \subsection{Program główny}
 \begin{lstlisting}[caption={\texttt{main.m}}]
@@ -609,7 +1002,7 @@ start = punkt_startowy(t, z, []);
 wynik = dopasuj(t, z, start, [], false);
 
 pokaz_wyniki(wynik, start, t, z, p);
-rysuj_dopasowanie(t, z, wynik, 'Sygnal testowy', 'dopasowanie_testowe.png');
+rysuj_dopasowanie(t, z, wynik, 'Sygnał testowy', 'dopasowanie_testowe.png');
 \end{lstlisting}
 
 \subsection{Generowanie danych syntetycznych}
@@ -1010,8 +1403,9 @@ function [] = pokaz_wyniki(wynik, start, t, z, prawdziwe)
     z_model = przebiegi(q, t) * c;
 
     rmse = sqrt(mean((z - z_model).^2));
+    emax = max(abs(z - z_model));
     R2 = 1 - sum((z - z_model).^2) / sum((z - mean(z)).^2);
-    fprintf('RMSE = %.3g,  R^2 = %.4f\n', rmse, R2);
+    fprintf('RMSE = %.3g,  e_max = %.3g,  R^2 = %.4f\n', rmse, emax, R2);
 
     nazwy = {'fh', 'fr', 'A', 'z0', 'a1', 'a2', 'a3', 'a4', 'a5', ...
              'b1', 'b2', 'b3', 'b4', 'b5', 'th1', 'th2', 'th3', 'th4', 'th5'};
@@ -1040,25 +1434,137 @@ function [] = rysuj_dopasowanie(t, z, wynik, tytul, plik_png)
 
     z_model = przebiegi(wynik.q, t) * wynik.c;
 
-    figure;
+    figure('Theme', 'light');
     subplot(2, 1, 1);
     plot(t, z, '.', 'Color', [0.6 0.6 0.6]);
     hold on;
     plot(t, z_model, 'r', 'LineWidth', 1.1);
     legend('dane', 'model');
-    ylabel('z');
+    ylabel('z [mV]');
     title(tytul);
     xlim([0, min(t(end), 5)]);
     grid on;
 
     subplot(2, 1, 2);
     plot(t, z - z_model, 'k');
-    ylabel('dane - model');
+    ylabel('dane - model [mV]');
     xlabel('t [s]');
     xlim([0, min(t(end), 5)]);
     grid on;
 
-    print(gcf, plik_png, '-dpng', '-r130');
+    fontsize(gcf, 12, 'points');
+    exportgraphics(gcf, plik_png, 'Resolution', 300);
+end
+\end{lstlisting}
+
+\subsection{Eksperymenty}
+\begin{lstlisting}[caption={\texttt{eksperyment\_szum.m}}]
+clearvars; close all; clc;
+
+p = parametry_testowe();
+fs = 250;
+t = (0 : 1/fs : 30)';
+z = generuj_ekg(p, t);
+
+poziomy = [0.02, 0.05, 0.10];
+L = 20;
+nazwy = {'fh', 'fr', 'A', 'z0', 'a1', 'a2', 'a3', 'a4', 'a5', ...
+         'b1', 'b2', 'b3', 'b4', 'b5', 'th1', 'th2', 'th3', 'th4', 'th5'}';
+v = [p.fh, p.fr, p.A, p.z0, p.a, p.b, p.th];
+
+rng(0);
+for j = 1:numel(poziomy)
+    w = zeros(L, 19);
+    for l = 1:L
+        zs = dodaj_szum(z, poziomy(j));
+        start = punkt_startowy(t, zs, []);
+        wynik = dopasuj(t, zs, start, [], false);
+        q = wynik.q;
+        c = wynik.c;
+        w(l, :) = [q(1), q(2), c(2), c(1), c(3:7)', q(3:7), angle(exp(1i*q(8:12)))];
+        if l == 1
+            rysuj_dopasowanie(t, zs, wynik, sprintf('Sygnał testowy, szum %g%%', 100*poziomy(j)), ...
+                sprintf('dopasowanie_szum_%g.png', 100*poziomy(j)));
+        end
+    end
+
+    sigma = poziomy(j) * (max(z) - min(z));
+    SNR = 10*log10(mean((z - mean(z)).^2) / sigma^2);
+    fprintf('p = %g%%, SNR = %.1f dB\n', 100*poziomy(j), SNR);
+
+    obciazenie = mean(w) - v;
+    tabela = table(nazwy, v', mean(w)', obciazenie', std(w)', 100*abs(obciazenie)'./abs(v'), ...
+        'VariableNames', {'parametr', 'prawdziwy', 'srednia', 'obciazenie', 'odchylenie', 'blad_proc'});
+    disp(tabela);
+    writetable(tabela, sprintf('szum_%g.csv', 100*poziomy(j)));
+    writetable(array2table(w, 'VariableNames', nazwy), sprintf('szum_%g_estymaty.csv', 100*poziomy(j)));
+end
+\end{lstlisting}
+\begin{lstlisting}[caption={\texttt{podsumuj\_szum.m}}]
+clearvars; clc;
+
+p = parametry_testowe();
+v = [p.fh, p.fr, p.A, p.z0, p.a, p.b, p.th];
+poziomy = [2, 5, 10];
+
+for j = 1:numel(poziomy)
+    d = readtable(sprintf('szum_%g_estymaty.csv', poziomy(j)));
+    w = d{:, :};
+    poprawne = all(abs(w(:, 5:14) - v(5:14)) <= 0.5*abs(v(5:14)), 2) & all(abs(w(:, 15:19) - v(15:19)) <= 0.1, 2);
+    fprintf('p = %g%%: poprawne realizacje %d z %d\n', poziomy(j), sum(poprawne), numel(poprawne));
+
+    w = w(poprawne, :);
+    obciazenie = mean(w) - v;
+    tabela = table(d.Properties.VariableNames', v', mean(w)', obciazenie', std(w)', 100*abs(obciazenie)'./abs(v'), ...
+        'VariableNames', {'parametr', 'prawdziwy', 'srednia', 'obciazenie', 'odchylenie', 'blad_proc'});
+    disp(tabela);
+    writetable(tabela, sprintf('szum_%g_poprawne.csv', poziomy(j)));
+end
+\end{lstlisting}
+\begin{lstlisting}[caption={\texttt{wykres\_R2\_RR.m}}]
+clearvars; close all; clc;
+
+nagrania = {'MIT-BIH 100', 'MIT-BIH 115', 'MIT-BIH 103', 'MIT-BIH 101', 'MIT-BIH 105'};
+RR_std = [];
+R2 = [];
+
+figure('Theme', 'light');
+hold on;
+for i = 1:5
+    d = readtable(sprintf('../../results/osoba_%d/podsumowanie.csv', i));
+    d = d(d.n_beats >= 4, :);
+    plot(d.RR_std_ms, d.R2, 'o', 'LineWidth', 1.1);
+    RR_std = [RR_std; d.RR_std_ms];
+    R2 = [R2; d.R2];
+end
+set(gca, 'XScale', 'log');
+xlim([1, 300]);
+legend(nagrania, 'Location', 'southwest');
+xlabel('odchylenie standardowe odstępów R-R [ms]');
+ylabel('R^2');
+grid on;
+fontsize(gcf, 12, 'points');
+exportgraphics(gcf, 'R2_RRstd.png', 'Resolution', 300);
+
+r = corrcoef(RR_std, R2);
+fprintf('liczba fragmentow: %d, wspolczynnik korelacji: %.2f\n', numel(R2), r(1, 2));
+\end{lstlisting}
+\begin{lstlisting}[caption={\texttt{wykres\_fragmenty.m}}]
+clearvars; close all; clc;
+
+osoby = [3, 5];
+nagrania = {'103', '105'};
+fragmenty = [8, 6];
+
+for k = 1:2
+    d = readtable(sprintf('../../results/osoba_%d/podsumowanie.csv', osoby(k)));
+    d = d(d.fragment == fragmenty(k), :);
+    [t, z] = wczytaj_mitdb(nagrania{k}, d.t_start_s, d.t_end_s - d.t_start_s);
+    t = t - t(1);
+    wynik.q = [d.fh, d.fr, d.b1, d.b2, d.b3, d.b4, d.b5, d.th1, d.th2, d.th3, d.th4, d.th5];
+    wynik.c = [d.z0; d.A; d.a1; d.a2; d.a3; d.a4; d.a5];
+    rysuj_dopasowanie(t, z, wynik, sprintf('MIT-BIH %s, fragment %d', nagrania{k}, fragmenty(k)), ...
+        sprintf('dopasowanie_mitdb%s_fragment%d.png', nagrania{k}, fragmenty(k)));
 end
 \end{lstlisting}
 

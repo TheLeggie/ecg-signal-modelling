@@ -1,0 +1,34 @@
+﻿nagranie 105: kanal 1 = MLII, fs = 360 Hz
+najrowniejszy fragment: od 129.1 s, R-R = [731 733 731] ms
+nagranie 105: kanal 1 = MLII, fs = 360 Hz
+odstepy R-R w dopasowywanym fragmencie: [731 733 731] ms
+RMSE = 0.038,  e_max = 0.208,  R^2 = 0.9854
+param   prawdziwy       start       wynik  blad [%]
+fh            NaN       1.369       1.366       NaN
+fr            NaN        0.25        0.25       NaN
+A             NaN         NaN    0.006555       NaN
+z0            NaN         NaN     -0.2617       NaN
+a1            NaN         NaN       32.77       NaN
+a2            NaN         NaN      -621.6       NaN
+a3            NaN         NaN       413.2       NaN
+a4            NaN         NaN      -1.602       NaN
+a5            NaN         NaN       20.99       NaN
+b1            NaN      0.1691      0.2452       NaN
+b2            NaN     0.03504      0.1161       NaN
+b3            NaN      0.1297      0.1959       NaN
+b4            NaN      0.1274       1.061       NaN
+b5            NaN      0.2031      0.2977       NaN
+th1           NaN      -2.529      -2.611       NaN
+th2           NaN      -1.597      -1.486       NaN
+th3           NaN      -1.263      -1.321       NaN
+th4           NaN     -0.5937     -0.3449       NaN
+th5           NaN       1.174       1.156       NaN
+
+ans = 
+
+  struct with fields:
+
+    q: [1.3662 0.2500 0.2452 0.1161 0.1959 1.0612 0.2977 -2.6110 -1.4856 -1.3215 -0.3449 1.1556]
+    J: 1.4431
+    c: [7×1 double]
+

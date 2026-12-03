@@ -1,0 +1,44 @@
+﻿nagranie 103: kanal 1 = MLII, fs = 360 Hz
+najrowniejszy fragment: od 191.7 s, R-R = [867 867 867] ms
+nagranie 103: kanal 1 = MLII, fs = 360 Hz
+odstepy R-R w dopasowywanym fragmencie: [867 867 867] ms
+ 
+Exiting: Maximum number of function evaluations has been exceeded
+         - increase MaxFunEvals option.
+         Current function value: 3.333698 
+
+ 
+Exiting: Maximum number of function evaluations has been exceeded
+         - increase MaxFunEvals option.
+         Current function value: 3.297329 
+
+RMSE = 0.0532,  e_max = 0.182,  R^2 = 0.9756
+param   prawdziwy       start       wynik  blad [%]
+fh            NaN       1.154       1.154       NaN
+fr            NaN        0.25        0.25       NaN
+A             NaN         NaN     0.08704       NaN
+z0            NaN         NaN     -0.3732       NaN
+a1            NaN         NaN       32.64       NaN
+a2            NaN         NaN      -729.7       NaN
+a3            NaN         NaN        3122       NaN
+a4            NaN         NaN       -3605       NaN
+a5            NaN         NaN       42.82       NaN
+b1            NaN     0.08195      0.1709       NaN
+b2            NaN     0.04816      0.1042       NaN
+b3            NaN     0.06264     0.08754       NaN
+b4            NaN      0.0291     0.04655       NaN
+b5            NaN      0.1648      0.2923       NaN
+th1           NaN      -2.848      -2.812       NaN
+th2           NaN       -1.78      -1.619       NaN
+th3           NaN      -1.539      -1.555       NaN
+th4           NaN      -1.398       -1.44       NaN
+th5           NaN      0.3142       0.313       NaN
+
+ans = 
+
+  struct with fields:
+
+    q: [1.1539 0.2500 0.1709 0.1042 0.0875 0.0465 0.2923 -2.8116 -1.6193 -1.5552 -1.4403 0.3130]
+    J: 3.2973
+    c: [7×1 double]
+

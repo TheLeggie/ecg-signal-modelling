@@ -6,8 +6,9 @@ function [] = pokaz_wyniki(wynik, start, t, z, prawdziwe)
     z_model = przebiegi(q, t) * c;
 
     rmse = sqrt(mean((z - z_model).^2));
+    emax = max(abs(z - z_model));
     R2 = 1 - sum((z - z_model).^2) / sum((z - mean(z)).^2);
-    fprintf('RMSE = %.3g,  R^2 = %.4f\n', rmse, R2);
+    fprintf('RMSE = %.3g,  e_max = %.3g,  R^2 = %.4f\n', rmse, emax, R2);
 
     nazwy = {'fh', 'fr', 'A', 'z0', 'a1', 'a2', 'a3', 'a4', 'a5', ...
              'b1', 'b2', 'b3', 'b4', 'b5', 'th1', 'th2', 'th3', 'th4', 'th5'};
