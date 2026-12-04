@@ -1,6 +1,6 @@
-function wynik = dopasuj(t, z, start, fr_stale, wiezy)
+function wynik = dopasuj(t, z, start, fr_stale, ograniczenia)
 % funkcja szuka parametrów: fminsearch zmienia 12 parametrów
-% nieliniowych, a 7 liniowych liczy funkcja_celu (MNK).
+% nieliniowych, a 7 liniowych liczy suma_kwadratow_bledow (MNK).
 % fr_stale ([] albo liczba) - czy fr ma zostać na sztywno
 % zwraca wynik.q (12 nieliniowych), wynik.c (7 liniowych), wynik.J
 
@@ -17,7 +17,7 @@ function wynik = dopasuj(t, z, start, fr_stale, wiezy)
     % start x = 20, bo fminsearch robi pierwsze kroki o 5% x, czyli o 1,
     % więc każdy parametr rusza się na początku o jedną "skalę"
     q = @(x) q0 + skala .* (x - 20);
-    J = @(x) funkcja_celu(q(x), t, z, wiezy);
+    J = @(x) suma_kwadratow_bledow(q(x), t, z, ograniczenia);
 
     opts = optimset('MaxFunEvals', 2e4, 'MaxIter', 2e4, 'TolX', 1e-8, 'TolFun', 1e-16);
 
@@ -27,5 +27,5 @@ function wynik = dopasuj(t, z, start, fr_stale, wiezy)
     end
 
     wynik.q = q(x);
-    [wynik.J, wynik.c] = funkcja_celu(wynik.q, t, z, false);
+    [wynik.J, wynik.c] = suma_kwadratow_bledow(wynik.q, t, z, false);
 end

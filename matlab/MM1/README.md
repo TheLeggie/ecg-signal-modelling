@@ -21,7 +21,7 @@ Uruchomienie: `main.m` (sekcje: Część 1 – sygnał testowy, Część 2 – M
 | `szacuj_zalamki.m` | położenia θ i szerokości b z uśrednionego cyklu (FWHM) |
 | `punkt_startowy.m` | start dla 12 parametrów |
 | `przebiegi.m` | macierz M = [1, Φ0, Φ1..Φ5] |
-| `funkcja_celu.m` | J = suma kwadratów różnic (+ MNK dla 7 parametrów) |
+| `suma_kwadratow_bledow.m` | J = suma kwadratów różnic (+ MNK dla 7 parametrów) |
 | `dopasuj.m` | fminsearch ze skalowaniem i restartami |
 | `wczytaj_fragment.m` | wczytanie i przycięcie fragmentu prawdziwego EKG |
 | `pokaz_wyniki.m` | tabela wyników, RMSE, R² |

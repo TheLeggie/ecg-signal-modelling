@@ -149,12 +149,12 @@ $\bm{z}$            & wektor próbek sygnału \\
 $\bm{q}$            & wektor 12 parametrów nieliniowych \\
 $\bm{c}$            & wektor 7 parametrów liniowych \\
 $\mathbf{M}(\bm{q})$ & macierz przebiegów bazowych ($N\times 7$) \\
-$J$                 & funkcja celu (suma kwadratów reszt) \\
+$J$                 & suma kwadratów błędów \\
 $\bm{x}$            & zmienne pomocnicze optymalizacji (po skalowaniu) \\
 $\bm{s}$            & wektor skal parametrów nieliniowych \\
 $\bm{q}^{(0)}$      & punkt startowy \\
 $\hat{\ }$          & estymata wielkości (np.\ $\hat{\bm{q}}$, $\hat z_k$) \\[2mm]
-\multicolumn{2}{@{}l}{\textit{Punkt startowy i~więzy}} \\[1mm]
+\multicolumn{2}{@{}l}{\textit{Punkt startowy i~ograniczenia}} \\[1mm]
 $t_{R,j}$           & chwila $j$-tego wykrytego załamka R \\
 $T_{RR}$            & typowy odstęp R--R, $T_{RR} = 1/f_h$ \\
 $\tau$              & czas liczony względem załamka R \\
@@ -164,7 +164,7 @@ $\tau_i$, $w_i$     & położenie i~szerokość połówkowa $i$-tego załamka w~
 $\Delta z$          & zakres sygnału, $\Delta z = \max z - \min z$ \\
 $\tilde h_i$        & wysokość $i$-tego załamka odniesiona do zakresu sygnału \\
 $b_{\min}$          & minimalna szerokość załamka (jedna próbka) \\
-$V$                 & miara naruszenia więzów \\
+$V$                 & miara naruszenia ograniczeń \\
 $K$                 & współczynnik kary \\[2mm]
 \multicolumn{2}{@{}l}{\textit{Eksperymenty}} \\[1mm]
 $p$                 & poziom szumu (ułamek zakresu sygnału) \\
@@ -288,7 +288,7 @@ a_i\,\Phi_i(t) \approx \frac{a_i b_i^2}{\omega}\, e^{-\xi_i^2(t)/2b_i^2}
 czyli każdy załamek jest funkcją Gaussa fazy o~środku $\vartheta_i$,
 odchyleniu standardowym $b_i$ i~wysokości $h_i = a_i b_i^2/\omega$.
 Zależność ta jest wykorzystywana przy wyznaczaniu punktu startowego
-i~w~więzach.
+i~w~ograniczeniach.
 
 \subsubsection{Wyznaczanie punktu startowego}
 Metoda Neldera--Meada jest metodą lokalną, dlatego punkt startowy dla
@@ -347,7 +347,7 @@ $\tau/T_{RR}$ & $[-0{,}30;\,-0{,}10]$ & $[-0{,}08;\,-0{,}01]$ &
 Parametry liniowe $\bm{c}$ nie wymagają punktu startowego, ponieważ są
 wyznaczane w~każdej iteracji w~sposób dokładny (punkt~\ref{sec:minimalizacja}).
 
-\subsubsection{Minimalizacja funkcji celu}\label{sec:minimalizacja}
+\subsubsection{Minimalizacja sumy kwadratów błędów}\label{sec:minimalizacja}
 Parametry estymowane są metodą najmniejszych kwadratów, czyli przez
 minimalizację sumy kwadratów różnic między próbkami sygnału $\bm{z}$
 a~modelem~\eqref{eq:macierz}:
@@ -368,7 +368,7 @@ Minimalizacja przebiega więc tylko względem 12 parametrów nieliniowych:
 a~estymatą parametrów liniowych jest $\hat{\bm{c}}(\hat{\bm{q}})$. Zmniejszenie
 wymiaru zadania z~19 do 12 zmiennych ułatwia działanie metody
 bezgradientowej. Dla parametrów niedopuszczalnych ($f_h\le 0$, $f_r\le 0$
-lub $b_i\le 0$) funkcja celu przyjmuje bardzo dużą wartość.
+lub $b_i\le 0$) suma kwadratów błędów przyjmuje bardzo dużą wartość.
 
 Do minimalizacji~\eqref{eq:J_q} użyta została funkcja \texttt{fminsearch}
 (metoda sympleksu Neldera--Meada). Parametry $\bm{q}$ różnią się rzędem
@@ -385,19 +385,19 @@ pierwszy krok wzdłuż każdej współrzędnej odpowiada jednej typowej zmianie
 danego parametru. Gdy $f_r$ jest ustalone, przyjmuje się $s_2 = 0$.
 
 Przyjęto \texttt{TolX}~$=10^{-8}$, \texttt{TolFun}~$=10^{-16}$ oraz limit
-$2\cdot10^4$ iteracji i~wywołań funkcji celu. Metoda Neldera--Meada może
+$2\cdot10^4$ iteracji i~obliczeń wartości $J$. Metoda Neldera--Meada może
 zatrzymać się przedwcześnie przy zdegenerowanym sympleksie, dlatego
 \texttt{fminsearch} wywoływana jest trzykrotnie, za każdym razem startując
 z~wyniku poprzedniego wywołania (z~nowym sympleksem).
 
-\subsubsection{Więzy}
+\subsubsection{Ograniczenia}
 Na danych rzeczywistych minimalizacja bez ograniczeń może prowadzić do
 rozwiązań niezgodnych z~fizjologią, np.\ zamiany ról załamków lub
 kompensowania się dwóch załamków o~przeciwnych znakach. Dlatego opcjonalnie
-nakładane są więzy, uwzględniane metodą funkcji kary. Z~zależności
+nakładane są ograniczenia, uwzględniane metodą funkcji kary. Z~zależności
 \eqref{eq:gauss} wyznaczane są względne wysokości załamków
 $\tilde h_i = a_i b_i^2 / (\omega\,\Delta z)$, gdzie
-$\Delta z = \max z - \min z$, a~miarą naruszenia więzów jest
+$\Delta z = \max z - \min z$, a~miarą naruszenia ograniczeń jest
 \begin{equation}\label{eq:naruszenie}
 \begin{aligned}
 V(\bm{q},\bm{c}) ={}& \max(0,\tilde h_2) + \max(0,-\tilde h_3) + \max(0,\tilde h_4)
@@ -416,7 +416,7 @@ gdzie $b_{\min} = \omega\,\Delta t$ odpowiada szerokości jednej próbki
   \item szerokość załamka nie mniejszą niż jedna próbka.
 \end{itemize}
 Minimalizowana jest funkcja $J + K\,V$, gdzie $K$ jest bardzo dużą stałą.
-Kara rośnie proporcjonalnie do stopnia naruszenia więzów, dzięki czemu
+Kara rośnie proporcjonalnie do stopnia naruszenia ograniczeń, dzięki czemu
 metoda Neldera--Meada może z~obszaru niedopuszczalnego powrócić do
 dopuszczalnego. Raportowana wartość $J$ końcowego rozwiązania nie zawiera
 kary.
@@ -488,7 +488,7 @@ więc w~tym przypadku identyfikowalna i~nie jest estymowana. Przyjmowana
 jest typowa wartość $f_r = \SI{0,25}{Hz}$ (15 oddechów na minutę), a~estymata
 $A$ opisuje jedynie dryf linii bazowej w~dopasowywanym fragmencie, a~nie
 rzeczywistą amplitudę wahań oddechowych. Pozostałe 18 parametrów jest
-estymowanych z~uwzględnieniem więzów.
+estymowanych z~uwzględnieniem ograniczeń.
 
 \subsection{Miary jakości}\label{sec:miary}
 Jakość dopasowania modelu do sygnału oceniana jest za pomocą pierwiastka
@@ -519,7 +519,7 @@ podawany jest błąd bezwzględny $|\hat\vartheta_3|$.
 
 \subsubsection{Eksperyment 1: poprawność estymacji}
 Program uruchamiany jest na sygnale syntetycznym bez szumu. Z~sygnału
-wyznaczane są wszystkie 19 parametrów, łącznie z~$f_r$, a~więzy nie są
+wyznaczane są wszystkie 19 parametrów, łącznie z~$f_r$, a~ograniczenia nie są
 nakładane. Dla każdego parametru wyznaczany jest błąd~\eqref{eq:blad_wzgl},
 a~dla zrekonstruowanego przebiegu miary~\eqref{eq:miary}.
 
@@ -722,7 +722,7 @@ $R^2$ wynosi od $0{,}935$ do $0{,}985$ (tab.~\ref{tab:mitdb_wariant1}).
 We wszystkich czterech fragmentach odstępy R--R różnią się o~najwyżej
 \SI{3}{ms}, czyli założenie stałego tętna jest prawie spełnione. Dla
 nagrania 103 dwa z~trzech wywołań \texttt{fminsearch} zakończyły się po
-osiągnięciu limitu $2\cdot10^4$ wywołań funkcji celu, więc uzyskany wynik może
+osiągnięciu limitu $2\cdot10^4$ obliczeń wartości $J$, więc uzyskany wynik może
 nie być dokładnym minimum.
 
 \begin{table}[H]
@@ -876,14 +876,14 @@ Opracowana metoda poprawnie wyznacza wszystkie 19 parametrów modelu, gdy
 sygnał nie jest zaszumiony: błąd żadnego parametru nie przekracza
 $0{,}2\%$. Podział na parametry liniowe i~nieliniowe razem z~punktem startowym
 z~uśrednionego cyklu wystarcza, żeby metoda Neldera--Meada trafiła
-w~minimum funkcji celu.
+w~minimum sumy kwadratów błędów.
 
 Szum przede wszystkim psuje parametry małych i~wąskich załamków Q i~S,
 a~przy większym szumie także P i~amplitudę R, natomiast $f_h$, $f_r$, $A$,
-$z_0$, położenie załamka R i~parametry załamka T są na szum odporne. Bez więzów część realizacji kończy się rozwiązaniem niezgodnym
+$z_0$, położenie załamka R i~parametry załamka T są na szum odporne. Bez ograniczeń część realizacji kończy się rozwiązaniem niezgodnym
 z~fizjologią, a~mimo to przebieg modelu dobrze pokrywa się z~danymi
 (rys.~\ref{rys:szum5}). Na podstawie samego RMSE czy $R^2$ nie da się więc
-stwierdzić, czy parametry są poprawne. Stosowanie więzów z~eksperymentu~3
+stwierdzić, czy parametry są poprawne. Stosowanie ograniczeń z~eksperymentu~3
 także dla danych syntetycznych powinno ograniczyć liczbę takich rozwiązań.
 
 Model dobrze odwzorowuje rzeczywisty sygnał EKG o~równym rytmie
@@ -899,13 +899,13 @@ fizjologicznej.
 
 Model można by rozszerzyć o~zmienne w~czasie tętno $f_h(t)$, np.\ osobny
 okres dla każdego uderzenia wyznaczony z~wykrytych załamków R. Warto też
-zwiększyć limit wywołań funkcji celu, który nie wystarczył dla nagrania 103.
+zwiększyć limit obliczeń wartości $J$, który nie wystarczył dla nagrania 103.
 
 % =========================================================================
 % 5. Listing
 % =========================================================================
 \section{Listing}
-Program napisany został w~środowisku MATLAB. Każda funkcja znajduje się w~osobnym pliku \texttt{.m}. Skrypt \texttt{main.m} przeprowadza estymację na danych syntetycznych, a~funkcja \texttt{dopasuj\_nagranie} na wybranym nagraniu z~bazy MIT-BIH. Skrypt \texttt{eksperyment\_szum.m} powtarza estymację dla zaszumionych danych syntetycznych. Skrypty \texttt{wykres\_R2\_RR.m} i~\texttt{wykres\_fragmenty.m} rysują wyniki dopasowania do kolejnych fragmentów nagrań na podstawie zapisanych parametrów.
+Program napisany został w~środowisku MATLAB. Każda funkcja znajduje się w~osobnym pliku \texttt{.m}. Skrypt \texttt{main.m} przeprowadza estymację na danych syntetycznych, a~funkcja \texttt{dopasuj\_nagranie} na wybranym nagraniu z~bazy MIT-BIH. Skrypt \texttt{eksperyment\_szum.m} powtarza estymację dla zaszumionych danych syntetycznych.
 
 \subsection{Program główny}
 \begin{lstlisting}[caption={\texttt{main.m}}]
@@ -1130,8 +1130,8 @@ function M = przebiegi(q, t)
     M = [ones(size(t)), oddech, zalamki];
 end
 \end{lstlisting}
-\begin{lstlisting}[caption={\texttt{funkcja\_celu.m}}]
-function [J, c] = funkcja_celu(q, t, z, wiezy)
+\begin{lstlisting}[caption={\texttt{suma\_kwadratow\_bledow.m}}]
+function [J, c] = suma_kwadratow_bledow(q, t, z, ograniczenia)
 % funkcja liczy J = suma kwadratów różnic (dane - model) dla 12 parametrów
 % nieliniowych q. 7 parametrów liniowych c = [z0; A; a1..a5] dobiera
 % sama metodą najmniejszych kwadratów (c = M \ z).
@@ -1150,8 +1150,8 @@ function [J, c] = funkcja_celu(q, t, z, wiezy)
     z_model = M * c;  % sygnał model
     J = sum((z - z_model).^2); % błąd
 
-    if wiezy
-        % kara rośnie z tym, jak bardzo więzy są złamane, a nie jest stała:
+    if ograniczenia
+        % kara rośnie z tym, jak bardzo ograniczenia są złamane, a nie jest stała:
         % dzięki temu fminsearch wie, w którą stronę iść, żeby z nich wyjść
         a = c(3:7)';
         zakres = max(z) - min(z);
@@ -1170,9 +1170,9 @@ function [J, c] = funkcja_celu(q, t, z, wiezy)
 end
 \end{lstlisting}
 \begin{lstlisting}[caption={\texttt{dopasuj.m}}]
-function wynik = dopasuj(t, z, start, fr_stale, wiezy)
+function wynik = dopasuj(t, z, start, fr_stale, ograniczenia)
 % funkcja szuka parametrów: fminsearch zmienia 12 parametrów
-% nieliniowych, a 7 liniowych liczy funkcja_celu (MNK).
+% nieliniowych, a 7 liniowych liczy suma_kwadratow_bledow (MNK).
 % fr_stale ([] albo liczba) - czy fr ma zostać na sztywno
 % zwraca wynik.q (12 nieliniowych), wynik.c (7 liniowych), wynik.J
 
@@ -1189,7 +1189,7 @@ function wynik = dopasuj(t, z, start, fr_stale, wiezy)
     % start x = 20, bo fminsearch robi pierwsze kroki o 5% x, czyli o 1,
     % więc każdy parametr rusza się na początku o jedną "skalę"
     q = @(x) q0 + skala .* (x - 20);
-    J = @(x) funkcja_celu(q(x), t, z, wiezy);
+    J = @(x) suma_kwadratow_bledow(q(x), t, z, ograniczenia);
 
     opts = optimset('MaxFunEvals', 2e4, 'MaxIter', 2e4, 'TolX', 1e-8, 'TolFun', 1e-16);
 
@@ -1199,7 +1199,7 @@ function wynik = dopasuj(t, z, start, fr_stale, wiezy)
     end
 
     wynik.q = q(x);
-    [wynik.J, wynik.c] = funkcja_celu(wynik.q, t, z, false);
+    [wynik.J, wynik.c] = suma_kwadratow_bledow(wynik.q, t, z, false);
 end
 \end{lstlisting}
 
@@ -1417,52 +1417,6 @@ for j = 1:numel(poziomy)
     disp(tabela);
     writetable(tabela, sprintf('szum_%g.csv', 100*poziomy(j)));
     writetable(array2table(w, 'VariableNames', nazwy), sprintf('szum_%g_estymaty.csv', 100*poziomy(j)));
-end
-\end{lstlisting}
-\begin{lstlisting}[caption={\texttt{wykres\_R2\_RR.m}}]
-clearvars; close all; clc;
-
-nagrania = {'MIT-BIH 100', 'MIT-BIH 115', 'MIT-BIH 103', 'MIT-BIH 101', 'MIT-BIH 105'};
-RR_std = [];
-R2 = [];
-
-figure('Theme', 'light');
-hold on;
-for i = 1:5
-    d = readtable(sprintf('../../results/osoba_%d/podsumowanie.csv', i));
-    d = d(d.n_beats >= 4, :);
-    plot(d.RR_std_ms, d.R2, 'o', 'LineWidth', 1.1);
-    RR_std = [RR_std; d.RR_std_ms];
-    R2 = [R2; d.R2];
-end
-set(gca, 'XScale', 'log');
-xlim([1, 300]);
-legend(nagrania, 'Location', 'southwest');
-xlabel('odchylenie standardowe odstępów R-R [ms]');
-ylabel('R^2');
-grid on;
-fontsize(gcf, 12, 'points');
-exportgraphics(gcf, 'R2_RRstd.png', 'Resolution', 300);
-
-r = corrcoef(RR_std, R2);
-fprintf('liczba fragmentow: %d, wspolczynnik korelacji: %.2f\n', numel(R2), r(1, 2));
-\end{lstlisting}
-\begin{lstlisting}[caption={\texttt{wykres\_fragmenty.m}}]
-clearvars; close all; clc;
-
-osoby = [3, 5];
-nagrania = {'103', '105'};
-fragmenty = [8, 6];
-
-for k = 1:2
-    d = readtable(sprintf('../../results/osoba_%d/podsumowanie.csv', osoby(k)));
-    d = d(d.fragment == fragmenty(k), :);
-    [t, z] = wczytaj_mitdb(nagrania{k}, d.t_start_s, d.t_end_s - d.t_start_s);
-    t = t - t(1);
-    wynik.q = [d.fh, d.fr, d.b1, d.b2, d.b3, d.b4, d.b5, d.th1, d.th2, d.th3, d.th4, d.th5];
-    wynik.c = [d.z0; d.A; d.a1; d.a2; d.a3; d.a4; d.a5];
-    rysuj_dopasowanie(t, z, wynik, sprintf('MIT-BIH %s, fragment %d', nagrania{k}, fragmenty(k)), ...
-        sprintf('dopasowanie_mitdb%s_fragment%d.png', nagrania{k}, fragmenty(k)));
 end
 \end{lstlisting}
 

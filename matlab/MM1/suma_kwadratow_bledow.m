@@ -1,4 +1,4 @@
-function [J, c] = funkcja_celu(q, t, z, wiezy)
+function [J, c] = suma_kwadratow_bledow(q, t, z, ograniczenia)
 % funkcja liczy J = suma kwadratów różnic (dane - model) dla 12 parametrów
 % nieliniowych q. 7 parametrów liniowych c = [z0; A; a1..a5] dobiera
 % sama metodą najmniejszych kwadratów (c = M \ z).
@@ -17,8 +17,8 @@ function [J, c] = funkcja_celu(q, t, z, wiezy)
     z_model = M * c;  % sygnał model
     J = sum((z - z_model).^2); % błąd
 
-    if wiezy
-        % kara rośnie z tym, jak bardzo więzy są złamane, a nie jest stała:
+    if ograniczenia
+        % kara rośnie z tym, jak bardzo ograniczenia są złamane, a nie jest stała:
         % dzięki temu fminsearch wie, w którą stronę iść, żeby z nich wyjść
         a = c(3:7)';
         zakres = max(z) - min(z);
