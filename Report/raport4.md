@@ -212,8 +212,7 @@ $b_i>0$ jego szerokość, a~$a_i\in\mathbb{R}$ amplitudę. Pozostałe parametry 
 amplituda wahań linii bazowej wywołanych oddechem $A>0$ oraz wartość
 początkowa $z_0$. Linia bazowa to poziom sygnału w~odcinkach między
 uderzeniami serca, od którego mierzy się wysokość załamków. Podczas
-oddychania przesuwa się ona powoli w~górę i~w~dół (ang.~\emph{baseline
-wander}). Łącznie model ma 19 parametrów.
+oddychania przesuwa się ona powoli w~górę i~w~dół. Łącznie model ma 19 parametrów.
 
 Celem pracy jest opracowanie programu, który na podstawie próbek sygnału $z(t)$
 wyznacza estymaty wszystkich 19 parametrów, a~następnie zbadanie:
@@ -427,8 +426,7 @@ kary.
 % 2. Metodyka eksperymentów  (Osoba A)
 % =========================================================================
 \section{Metodyka eksperymentów}
-Przeprowadzone zostały trzy eksperymenty, odpowiadające celom pracy
-sformułowanym w~punkcie~\ref{sec:problem}: sprawdzenie poprawności estymacji
+Przeprowadzone zostały trzy eksperymenty: sprawdzenie poprawności estymacji
 na danych syntetycznych bez szumu, zbadanie wpływu niepewności wartości $z(t)$
 na dokładność estymat oraz ocena dopasowania modelu do rzeczywistych sygnałów
 EKG.
@@ -481,15 +479,14 @@ załamkami T i~P. Faza~\eqref{eq:faza} raz na każde uderzenie przeskakuje
 z~$\pi$ do $-\pi$, zawsze w~tym samym miejscu uderzenia co początek
 fragmentu. Dzięki temu skok ten nie wypada w~środku żadnego załamka.
 
-Fragmenty trwają około \SI{3}{s} (np.\ od \SI{2,8}{s} do \SI{3,2}{s} dla
-fragmentów o~najrówniejszym rytmie w~nagraniach 100, 101, 103 i~105), czyli
+Fragmenty trwają około \SI{3}{s}, czyli
 krócej niż jeden oddech (u~dorosłego w~spoczynku 3--\SI{5}{s}). We fragmencie
 widać więc tylko część jednej fali oddechowej, czyli powolne przesunięcie
 linii bazowej w~górę lub w~dół. Takie samo przesunięcie można uzyskać
 wolniejszym oddechem o~większej amplitudzie albo szybszym o~mniejszej, więc
 z~takiego fragmentu nie da się wyznaczyć osobno $f_r$ i~$A$. Dlatego $f_r$
-nie jest estymowane, tylko przyjmowana jest typowa wartość
-$f_r = \SI{0,25}{Hz}$ (15 oddechów na minutę). Estymata $A$ opisuje wtedy
+nie jest estymowane, tylko przyjmowana jest  wartość
+$f_r = \SI{0,25}{Hz}$. Estymata $A$ opisuje wtedy
 jedynie przesunięcie linii bazowej w~danym fragmencie, a~nie rzeczywistą
 amplitudę wahań oddechowych. Pozostałe 18 parametrów jest estymowanych
 z~uwzględnieniem ograniczeń.
