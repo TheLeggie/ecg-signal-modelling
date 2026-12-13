@@ -5,8 +5,7 @@
 [![Dane](https://img.shields.io/badge/Dane-MIT--BIH%20Arrhythmia%20DB-2E7D32)](https://physionet.org/content/mitdb/1.0.0/)
 
 Estymacja **19 parametrów** dynamicznego modelu sygnału EKG (McSharry i in., 2003) na danych syntetycznych oraz rzeczywistych nagraniach klinicznych z bazy **MIT-BIH Arrhythmia Database**.
-
-> **Pełny raport z projektu:** [report.pdf](./report.pdf)  
+ 
 > *Politechnika Warszawska, Wydział MiNI — Modelowanie Matematyczne (2026/2027)*  
 > *Autorzy: Karol Wójcik, Julian Sowiński*
 
